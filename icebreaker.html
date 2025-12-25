@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Connections - Ice Breaker Game</title>
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+
+        /* ===== CATEGORY SELECTION SCREEN ===== */
+        .category-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .category-screen h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .category-card {
+            aspect-ratio: 1;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .category-card:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        /* Category Colors */
+        .cat-1 { background: linear-gradient(135deg, #a855f7, #ec4899); }
+        .cat-2 { background: linear-gradient(135deg, #f97316, #ef4444); }
+        .cat-3 { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+        .cat-4 { background: linear-gradient(135deg, #10b981, #14b8a6); }
+        .cat-5 { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .cat-6 { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+        /* ===== QUESTION SCREEN ===== */
+        .question-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: flipIn 0.6s ease-out;
+        }
+
+        .question-card {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .question-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+            color: white;
+        }
+
+        .btn-tertiary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* ===== ALL QUESTIONS LIST SCREEN ===== */
+        .all-questions-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .all-questions-screen h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .category-subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .questions-list {
+            list-style: none;
+            counter-reset: question-counter;
+        }
+
+        .questions-list li {
+            counter-increment: question-counter;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #f9fafb, #f3f4f6);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .questions-list li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .questions-list li::before {
+            content: counter(question-counter);
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .questions-list li {
+            padding-left: 30px;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 20px 0 0 0;
+        }
+
+        /* Custom scrollbar */
+        .all-questions-screen::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .all-questions-screen::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .all-questions-screen::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .all-questions-screen::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .hidden {
+            display: none;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes flipIn {
+            from {
+                opacity: 0;
+                transform: rotateY(90deg);
+            }
+            to {
+                opacity: 1;
+                transform: rotateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .category-screen,
+            .question-screen,
+            .all-questions-screen {
+                padding: 25px;
+            }
+
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .question-text {
+                font-size: 1.4rem;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+
+            .question-actions,
+            .list-actions {
+                flex-direction: column;
+            }
+
+            .questions-list li::before {
+                left: -12px;
+                width: 24px;
+                height: 24px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .category-icon {
+                font-size: 2.5rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .all-questions-screen h2 {
+                font-size: 1.5rem;
+            }
+
+            .questions-list li {
+                font-size: 0.95rem;
+                padding: 12px 15px 12px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Deep Connections</h1>
+            <p>Choose a mystery category and discover where the conversation leads...</p>
+        </div>
+
+        <!-- Category Selection Screen -->
+        <div id="categoryScreen" class="category-screen">
+            <h2>Pick a Card, Any Card...</h2>
+            <div class="categories-grid">
+                <div class="category-card cat-1" data-category="0">
+                    <div class="category-icon">💜</div>
+                </div>
+                <div class="category-card cat-2" data-category="1">
+                    <div class="category-icon">🔥</div>
+                </div>
+                <div class="category-card cat-3" data-category="2">
+                    <div class="category-icon">🌊</div>
+                </div>
+                <div class="category-card cat-4" data-category="3">
+                    <div class="category-icon">🌱</div>
+                </div>
+                <div class="category-card cat-5" data-category="4">
+                    <div class="category-icon">⭐</div>
+                </div>
+                <div class="category-card cat-6" data-category="5">
+                    <div class="category-icon">❤️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Display Screen -->
+        <div id="questionScreen" class="question-screen hidden">
+            <div class="question-card">
+                <p class="question-text" id="questionText"></p>
+            </div>
+            <div class="question-actions">
+                <button class="btn btn-secondary" id="backBtn">Back</button>
+                <button class="btn btn-tertiary" id="viewAllBtn">View All</button>
+                <button class="btn btn-primary" id="nextBtn">Next</button>
+            </div>
+        </div>
+
+        <!-- All Questions List Screen -->
+        <div id="allQuestionsScreen" class="all-questions-screen hidden">
+            <h2 id="allQuestionsTitle">All Questions</h2>
+            <p class="category-subtitle" id="categorySubtitle"></p>
+            <ul class="questions-list" id="questionsList"></ul>
+            <div class="list-actions">
+                <button class="btn btn-secondary" id="backToQuestionBtn">Back</button>
+                <button class="btn btn-primary" id="backToCategoriesBtn">Categories</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GAME DATA =====
+        const gameData = {
+            categories: [
+                {
+                    name: "Love & Intimacy",
+                    icon: "💜",
+                    questions: [
+                        "What's your favorite way to show someone you care about them?",
+                        "If you could relive one romantic moment in your life, which would it be?",
+                        "Which hurts more: almost love, or love that slowly faded?",
+                        "What's the thing you never said because saying it might've changed everything?",
+                        "What does intimacy mean to you beyond the physical?",
+                        "How do you know when you're falling in love with someone?",
+                        "What's the most romantic thing someone has ever done for you?",
+                        "Do you believe in soulmates, or do we create deep connections?",
+                        "Do you believe timing can change the outcome of love?",
+                        "What makes you feel most loved in a relationship?",
+                        "What's a relationship fear you've never told anyone about?",
+                        "How has your definition of love changed as you've grown?",
+                        "What would you do if you fell in love with your best friend?",
+                        "What's the difference between loving someone and being in love?",
+                        "What makes a love unforgettable, even if it didn't last?",
+                        "If you could write a love letter to your future self, what would it say?",
+                        "What's one thing you wish your partner understood about you without having to explain?",
+                        "How do you want to be loved when you're at your most vulnerable?",
+                        "What's your biggest hope for your love life in the next five years?"
+                    ]
+                },
+                {
+                    name: "Passion & Boldness",
+                    icon: "🔥",
+                    questions: [
+                        "What's the boldest thing you've ever done for something you wanted?",
+                        "What's the most dangerous thing you've almost done for love, passion, or freedom?",
+                        "If you could pursue any dream without fear of failure, what would it be?",
+                        "What makes you feel most alive?",
+                        "What's a secret desire you've been too afraid to chase?",
+                        "When was the last time you did something that truly scared you?",
+                        "What would you do if you knew you couldn't fail?",
+                        "What's one adventure you want to experience before you die?",
+                        "How do you reignite your passion when life feels routine?",
+                        "What's something wild you did that no one would believe?",
+                        "If you could live anywhere in the world for a year, where and why?",
+                        "What's a risk you wish you had taken?",
+                        "What makes you feel powerful?",
+                        "If you had unlimited resources, what would you create or build?",
+                        "What's the most rebellious thing you've ever done?",
+                        "What part of your life do you wish burned brighter?"
+                    ]
+                },
+                {
+                    name: "Would You Rather",
+                    icon: "🌊",
+                    questions: [
+                        "Would you rather know exactly when a connection will end, or never know how deeply it mattered?",
+                        "Would you rather be deeply understood by one person who leaves, or barely known by many who stay?",
+                        "Would you rather relive one moment you miss, or erase it completely?",
+                        "Would you rather hear the truth that hurts, or believe a lie that comforts?",
+                        "Would you rather love fully and lose, or never love deeply at all?",
+                        "Would you rather be remembered for who you were, or for who you tried to become?",
+                        "Would you rather confront the part of yourself you avoid, or keep peace by staying unaware?",
+                        "Would you rather feel everything intensely, or numb the pain along with the joy?",
+                        "Would you rather get closure without answers, or answers without closure?",
+                        "Would you rather be chosen at the wrong time, or passed over at the right one?",
+                        "Would you rather outgrow someone you love, or never grow at all?",
+                        "Would you rather be alone and honest, or connected and pretending?",
+                        "Would you rather know what someone really thought of you, or let the memory stay untouched?",
+                        "Would you rather risk being vulnerable again, or protect yourself and miss something real?",
+                        "Would you rather have one love that changes you forever, or many that never go deep?"
+                    ]
+                },
+                {
+                    name: "Growth & Vulnerability",
+                    icon: "🌱",
+                    questions: [
+                        "What's the hardest lesson life has taught you?",
+                        "What's something about yourself you're actively working to improve?",
+                        "When did you realize you had to change something about your life?",
+                        "What's a mistake you made that ended up teaching you the most?",
+                        "What are you most insecure about, and why?",
+                        "How do you handle failure when it happens?",
+                        "What's something you wish you could forgive yourself for?",
+                        "What part of growing up was harder than you expected?",
+                        "Who helped you become the person you are today?",
+                        "What's a painful memory that ultimately made you stronger?",
+                        "What would you tell your younger self if you could?",
+                        "What's something you're still healing from?",
+                        "How has your biggest struggle shaped who you are?",
+                        "What does growth feel like to you?",
+                        "What's a truth about yourself you've recently accepted?"
+                    ]
+                },
+                {
+                    name: "Joy & Playfulness",
+                    icon: "⭐",
+                    questions: [
+                        "What's your favorite childhood memory that still makes you smile?",
+                        "If you could spend a day doing anything with no responsibilities, what would it be?",
+                        "What's the silliest thing that makes you laugh uncontrollably?",
+                        "What song instantly puts you in a good mood?",
+                        "If you could have any superpower just for fun, what would it be?",
+                        "What's your guilty pleasure that you'd never give up?",
+                        "What's the most fun you've had in the last year?",
+                        "If you threw a themed party, what would the theme be?",
+                        "What's something small that brings you unexpected joy?",
+                        "What's your go-to karaoke song, and do you nail it?",
+                        "If you could relive one perfect day, which would it be?",
+                        "What's the funniest thing that's happened to you recently?",
+                        "What hobby would you pick up if you had unlimited free time?",
+                        "What's your favorite way to be spontaneous?",
+                        "If you could befriend any fictional character, who would it be?"
+                    ]
+                },
+                {
+                    name: "Deep Truth & Emotion",
+                    icon: "❤️",
+                    questions: [
+                        "What's something you've never told anyone?",
+                        "When was the last time you cried, and what was it about?",
+                        "What's your deepest fear?",
+                        "What do you think people misunderstand most about you?",
+                        "What's something you wish you could say to someone but haven't?",
+                        "What emotion do you struggle to express?",
+                        "What's the most vulnerable you've ever been with another person?",
+                        "What do you need most right now that you're not getting?",
+                        "What truth about yourself are you afraid to admit?",
+                        "What's a memory you wish you could forget?",
+                        "How do you really feel about where your life is right now?",
+                        "What's the loneliest you've ever felt?",
+                        "What do you wish people knew about what you're going through?",
+                        "What's something beautiful that broke your heart?",
+                        "If you could heal one emotional wound, what would it be?"
+                    ]
+                }
+            ]
+        };
+
+        // ===== GAME STATE =====
+        let usedQuestions = {
+            0: [], 1: [], 2: [], 3: [], 4: [], 5: []
+        };
+        let currentCategory = null;
+
+        // ===== DOM ELEMENTS =====
+        const categoryScreen = document.getElementById('categoryScreen');
+        const questionScreen = document.getElementById('questionScreen');
+        const allQuestionsScreen = document.getElementById('allQuestionsScreen');
+        const questionText = document.getElementById('questionText');
+        const categoryCards = document.querySelectorAll('.category-card');
+        const backBtn = document.getElementById('backBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const viewAllBtn = document.getElementById('viewAllBtn');
+        const backToQuestionBtn = document.getElementById('backToQuestionBtn');
+        const backToCategoriesBtn = document.getElementById('backToCategoriesBtn');
+        const allQuestionsTitle = document.getElementById('allQuestionsTitle');
+        const categorySubtitle = document.getElementById('categorySubtitle');
+        const questionsList = document.getElementById('questionsList');
+
+        // ===== HELPER FUNCTIONS =====
+        
+        function getRandomQuestion(categoryIndex) {
+            const category = gameData.categories[categoryIndex];
+            const totalQuestions = category.questions.length;
+            const usedInCategory = usedQuestions[categoryIndex];
+
+            if (usedInCategory.length >= totalQuestions) {
+                usedQuestions[categoryIndex] = [];
+            }
+
+            const availableIndices = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                if (!usedQuestions[categoryIndex].includes(i)) {
+                    availableIndices.push(i);
+                }
+            }
+
+            const randomIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            usedQuestions[categoryIndex].push(randomIndex);
+
+            return category.questions[randomIndex];
+        }
+
+        function showQuestion(categoryIndex) {
+            currentCategory = categoryIndex;
+            const question = getRandomQuestion(categoryIndex);
+            
+            questionText.textContent = question;
+            
+            categoryScreen.classList.add('hidden');
+            allQuestionsScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            
+            questionScreen.style.animation = 'none';
+            setTimeout(() => {
+                questionScreen.style.animation = '';
+            }, 10);
+        }
+
+        function showCategories() {
+            questionScreen.classList.add('hidden');
+            allQuestionsScreen.classList.add('hidden');
+            categoryScreen.classList.remove('hidden');
+            currentCategory = null;
+            
+            categoryScreen.style.animation = 'none';
+            setTimeout(() => {
+                categoryScreen.style.animation = '';
+            }, 10);
+        }
+
+        function showAllQuestions(categoryIndex) {
+            const category = gameData.categories[categoryIndex];
+            
+            allQuestionsTitle.textContent = `${category.icon} ${category.name}`;
+            categorySubtitle.textContent = `${category.questions.length} questions to explore`;
+            
+            questionsList.innerHTML = '';
+            category.questions.forEach(question => {
+                const li = document.createElement('li');
+                li.textContent = question;
+                questionsList.appendChild(li);
+            });
+            
+            questionScreen.classList.add('hidden');
+            categoryScreen.classList.add('hidden');
+            allQuestionsScreen.classList.remove('hidden');
+            
+            allQuestionsScreen.style.animation = 'none';
+            setTimeout(() => {
+                allQuestionsScreen.style.animation = '';
+            }, 10);
+        }
+
+        // ===== EVENT LISTENERS =====
+        
+        categoryCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const categoryIndex = parseInt(card.dataset.category);
+                showQuestion(categoryIndex);
+            });
+        });
+
+        backBtn.addEventListener('click', showCategories);
+
+        nextBtn.addEventListener('click', () => {
+            if (currentCategory !== null) {
+                showQuestion(currentCategory);
+            }
+        });
+
+        viewAllBtn.addEventListener('click', () => {
+            if (currentCategory !== null) {
+                showAllQuestions(currentCategory);
+            }
+        });
+
+        backToQuestionBtn.addEventListener('click', () => {
+            if (currentCategory !== null) {
+                showQuestion(currentCategory);
+            }
+        });
+
+        backToCategoriesBtn.addEventListener('click', showCategories);
+
+        // ===== KEYBOARD SHORTCUTS =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!allQuestionsScreen.classList.contains('hidden')) {
+                    if (currentCategory !== null) {
+                        showQuestion(currentCategory);
+                    } else {
+                        showCategories();
+                    }
+                } else if (!questionScreen.classList.contains('hidden')) {
+                    showCategories();
+                }
+            }
+            
+            if ((e.key === ' ' || e.key === 'Enter') && !questionScreen.classList.contains('hidden')) {
+                e.preventDefault();
+                if (currentCategory !== null) {
+                    showQuestion(currentCategory);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
